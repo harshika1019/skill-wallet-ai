@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import { Navbar } from "../components/skillwallet/Navbar";
 import { Card, GhostButton, PrimaryButton, ProgressIndicator, SkillChip } from "../components/skillwallet/ui";
-import { useApp } from "../context/AppContext";
+import { useApp, type Language } from "../context/AppContext";
 import { demoProfile, demoTrustScore } from "../lib/demoData";
 
 export const Route = createFileRoute("/wallet")({
@@ -18,9 +18,10 @@ export const Route = createFileRoute("/wallet")({
 
 function Wallet() {
   const navigate = useNavigate();
-  const { generatedProfile, trustScore, setGeneratedProfile, setTrustScore } = useApp();
+  const { generatedProfile, trustScore, setGeneratedProfile, setTrustScore, selectedLanguage } = useApp();
   const profile = generatedProfile ?? demoProfile;
   const score = trustScore || demoTrustScore;
+  const verifyCopy = getVerifyCopy(selectedLanguage);
 
   useEffect(() => {
     // Hydrate context if user lands directly
@@ -196,6 +197,14 @@ function Wallet() {
             </Card>
 
             <Card className="p-6">
+              <VerifySkillsSection
+                copy={verifyCopy}
+                score={score}
+                onIncrease={(next) => setTrustScore(next)}
+              />
+            </Card>
+
+            <Card className="p-6">
               <div className="text-[15px] font-semibold tracking-tight">Share your Skill Wallet</div>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 Send a clean profile link to anyone — no app required.
@@ -234,6 +243,156 @@ function Stat({ label, value }: { label: string; value: string }) {
         {label}
       </div>
       <div className="mt-1 text-xl font-bold tracking-tight">{value}</div>
+    </div>
+  );
+}
+
+type VerifyCopy = {
+  heading: string;
+  description: string;
+  proofTypes: { icon: string; label: string }[];
+  uploadBtn: string;
+  uploading: string;
+  verifying: string;
+  verified: string;
+  successTitle: string;
+  successBody: (delta: number) => string;
+  doneBtn: string;
+};
+
+function getVerifyCopy(lang: Language | null): VerifyCopy {
+  if (lang === "hi") {
+    return {
+      heading: "अपने स्किल्स वेरिफाई करें",
+      description:
+        "अपने काम के प्रमाण अपलोड करें और अपने Skill Wallet को मज़बूत बनाएँ — आपका Trust Score भी बढ़ेगा।",
+      proofTypes: [
+        { icon: "📷", label: "काम की तस्वीरें" },
+        { icon: "📄", label: "सर्टिफिकेट" },
+        { icon: "⭐", label: "ग्राहक की राय" },
+        { icon: "🧾", label: "जॉब इनवॉइस" },
+      ],
+      uploadBtn: "प्रमाण अपलोड करें",
+      uploading: "प्रमाण अपलोड हो रहा है…",
+      verifying: "AI जाँच कर रहा है…",
+      verified: "✓ प्रमाण सफलतापूर्वक वेरिफाई हुआ",
+      successTitle: "वेरिफिकेशन पूरा हुआ",
+      successBody: (d) => `आपका प्रमाण वेरिफाई हो गया है। Trust Score ${d} अंक बढ़ गया।`,
+      doneBtn: "वेरिफाइड ✓",
+    };
+  }
+  if (lang === "hinglish") {
+    return {
+      heading: "Apne Skills Verify Karein",
+      description:
+        "Apne kaam ka proof upload karein aur apna Skill Wallet aur Trust Score dono strong banayein.",
+      proofTypes: [
+        { icon: "📷", label: "Kaam ki photos" },
+        { icon: "📄", label: "Certificates" },
+        { icon: "⭐", label: "Customer testimonials" },
+        { icon: "🧾", label: "Job invoices" },
+      ],
+      uploadBtn: "Proof Upload Karein",
+      uploading: "Proof upload ho raha hai…",
+      verifying: "AI verify kar raha hai…",
+      verified: "✓ Proof successfully verify ho gaya",
+      successTitle: "Verification complete",
+      successBody: (d) => `Aapka proof verify ho gaya. Trust Score ${d} points badh gaya.`,
+      doneBtn: "Verified ✓",
+    };
+  }
+  return {
+    heading: "Verify Your Skills",
+    description:
+      "Upload optional proof of your work to strengthen your Skill Wallet and increase your Trust Score.",
+    proofTypes: [
+      { icon: "📷", label: "Work photos" },
+      { icon: "📄", label: "Certificates" },
+      { icon: "⭐", label: "Customer testimonials" },
+      { icon: "🧾", label: "Job invoices" },
+    ],
+    uploadBtn: "Upload Proof",
+    uploading: "Uploading proof…",
+    verifying: "AI verifying…",
+    verified: "✓ Proof verified successfully",
+    successTitle: "Verification complete",
+    successBody: (d) => `Your proof has been verified. Trust Score increased by ${d} points.`,
+    doneBtn: "Verified ✓",
+  };
+}
+
+function VerifySkillsSection({
+  copy,
+  score,
+  onIncrease,
+}: {
+  copy: VerifyCopy;
+  score: number;
+  onIncrease: (next: number) => void;
+}) {
+  const [phase, setPhase] = useState<"idle" | "uploading" | "verifying" | "done">("idle");
+  const delta = 7;
+
+  const start = () => {
+    if (phase !== "idle") return;
+    setPhase("uploading");
+    setTimeout(() => setPhase("verifying"), 1100);
+    setTimeout(() => {
+      setPhase("done");
+      onIncrease(Math.min(100, score + delta));
+    }, 2400);
+  };
+
+  const statusText =
+    phase === "uploading" ? copy.uploading : phase === "verifying" ? copy.verifying : copy.verified;
+
+  return (
+    <div>
+      <div className="text-[15px] font-semibold tracking-tight">{copy.heading}</div>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{copy.description}</p>
+
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {copy.proofTypes.map((p) => (
+          <div
+            key={p.label}
+            className="flex items-center gap-2 rounded-xl border border-border/70 bg-background px-3 py-2.5 text-[13px] font-medium"
+          >
+            <span className="text-base">{p.icon}</span>
+            <span>{p.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <button
+        onClick={start}
+        disabled={phase !== "idle"}
+        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-6 py-3 text-[14px] font-semibold text-amber-950 shadow-[0_4px_14px_rgba(245,158,11,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(245,158,11,0.45)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+      >
+        <span>{phase === "done" ? copy.doneBtn : copy.uploadBtn}</span>
+      </button>
+
+      {phase !== "idle" && phase !== "done" && (
+        <div className="mt-3 flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-[13px] text-muted-foreground">
+          <motion.span
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+            className="inline-block h-3 w-3 rounded-full border-2 border-primary border-t-transparent"
+          />
+          {statusText}
+        </div>
+      )}
+
+      {phase === "done" && (
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-[13px] leading-relaxed text-emerald-800"
+        >
+          <div className="font-semibold">✓ {copy.successTitle}</div>
+          <div className="mt-0.5">{copy.successBody(delta)}</div>
+        </motion.div>
+      )}
     </div>
   );
 }

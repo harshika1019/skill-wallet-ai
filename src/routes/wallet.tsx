@@ -252,6 +252,7 @@ type VerifyCopy = {
   description: string;
   proofTypes: { icon: string; label: string }[];
   uploadBtn: string;
+  uploadBtnFor: (label: string) => string;
   uploading: string;
   verifying: string;
   verified: string;
@@ -273,6 +274,7 @@ function getVerifyCopy(lang: Language | null): VerifyCopy {
         { icon: "🧾", label: "जॉब इनवॉइस" },
       ],
       uploadBtn: "प्रमाण अपलोड करें",
+      uploadBtnFor: (l) => `${l} अपलोड करें`,
       uploading: "प्रमाण अपलोड हो रहा है…",
       verifying: "AI जाँच कर रहा है…",
       verified: "✓ प्रमाण सफलतापूर्वक वेरिफाई हुआ",
@@ -293,6 +295,7 @@ function getVerifyCopy(lang: Language | null): VerifyCopy {
         { icon: "🧾", label: "Job invoices" },
       ],
       uploadBtn: "Proof Upload Karein",
+      uploadBtnFor: (l) => `${l} Upload Karein`,
       uploading: "Proof upload ho raha hai…",
       verifying: "AI verify kar raha hai…",
       verified: "✓ Proof successfully verify ho gaya",
@@ -312,6 +315,7 @@ function getVerifyCopy(lang: Language | null): VerifyCopy {
       { icon: "🧾", label: "Job invoices" },
     ],
     uploadBtn: "Upload Proof",
+    uploadBtnFor: (l) => `Upload ${l}`,
     uploading: "Uploading proof…",
     verifying: "AI verifying…",
     verified: "✓ Proof verified successfully",
@@ -331,10 +335,11 @@ function VerifySkillsSection({
   onIncrease: (next: number) => void;
 }) {
   const [phase, setPhase] = useState<"idle" | "uploading" | "verifying" | "done">("idle");
+  const [selected, setSelected] = useState<string | null>(null);
   const delta = 7;
 
   const start = () => {
-    if (phase !== "idle") return;
+    if (phase !== "idle" || !selected) return;
     setPhase("uploading");
     setTimeout(() => setPhase("verifying"), 1100);
     setTimeout(() => {
@@ -352,23 +357,43 @@ function VerifySkillsSection({
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{copy.description}</p>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
-        {copy.proofTypes.map((p) => (
-          <div
-            key={p.label}
-            className="flex items-center gap-2 rounded-xl border border-border/70 bg-background px-3 py-2.5 text-[13px] font-medium"
-          >
-            <span className="text-base">{p.icon}</span>
-            <span>{p.label}</span>
-          </div>
-        ))}
+        {copy.proofTypes.map((p) => {
+          const isSelected = selected === p.label;
+          const disabled = phase !== "idle";
+          return (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => !disabled && setSelected(p.label)}
+              disabled={disabled}
+              className={
+                "flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-[13px] font-medium transition-all duration-200 " +
+                (isSelected
+                  ? "border-primary bg-primary-soft text-primary shadow-[0_4px_14px_rgba(37,99,235,0.18)]"
+                  : "border-border/70 bg-background hover:border-primary/40 hover:bg-secondary cursor-pointer") +
+                (disabled && !isSelected ? " opacity-60 cursor-not-allowed" : "")
+              }
+            >
+              <span className="text-base">{p.icon}</span>
+              <span className="flex-1">{p.label}</span>
+              {isSelected && <span className="text-primary">✓</span>}
+            </button>
+          );
+        })}
       </div>
 
       <button
         onClick={start}
-        disabled={phase !== "idle"}
+        disabled={phase !== "idle" || !selected}
         className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-6 py-3 text-[14px] font-semibold text-amber-950 shadow-[0_4px_14px_rgba(245,158,11,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(245,158,11,0.45)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
       >
-        <span>{phase === "done" ? copy.doneBtn : copy.uploadBtn}</span>
+        <span>
+          {phase === "done"
+            ? copy.doneBtn
+            : selected
+              ? copy.uploadBtnFor(selected)
+              : copy.uploadBtn}
+        </span>
       </button>
 
       {phase !== "idle" && phase !== "done" && (

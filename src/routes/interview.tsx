@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navbar } from "../components/skillwallet/Navbar";
 import { Card, PrimaryButton, ProgressIndicator, SkillChip } from "../components/skillwallet/ui";
 import { useApp } from "../context/AppContext";
-import { demoInterviewScript, demoProfile, demoTrustScore } from "../lib/demoData";
+import { getDemoData } from "../lib/demoData";
 
 export const Route = createFileRoute("/interview")({
   head: () => ({
@@ -18,7 +18,9 @@ export const Route = createFileRoute("/interview")({
 
 function Interview() {
   const navigate = useNavigate();
-  const { appendInterview, interviewData, setInterviewData, setGeneratedProfile, setTrustScore, demoMode } = useApp();
+  const { appendInterview, interviewData, setInterviewData, setGeneratedProfile, setTrustScore, demoMode, selectedLanguage } =
+    useApp();
+  const demo = useMemo(() => getDemoData(selectedLanguage), [selectedLanguage]);
   const [step, setStep] = useState(0);
   const [typing, setTyping] = useState(false);
   const [extracted, setExtracted] = useState<string[]>([]);
@@ -41,7 +43,7 @@ function Interview() {
 
   function advance(idx: number) {
     if (!demoMode) return;
-    const msg = demoInterviewScript[idx];
+    const msg = demo.script[idx];
     if (!msg) return;
     if (msg.role === "ai") {
       setTyping(true);
@@ -50,20 +52,14 @@ function Interview() {
         appendInterview(msg);
         setStep(idx + 1);
         // auto-send next user message after a beat
-        if (demoInterviewScript[idx + 1]?.role === "user") {
+        if (demo.script[idx + 1]?.role === "user") {
           setTimeout(() => advance(idx + 1), 900);
         }
       }, 1100);
     } else {
       appendInterview(msg);
       // capture extracted skill highlights as conversation progresses
-      const highlights: Record<number, string> = {
-        3: "Trade: Electrician",
-        5: "Experience: 12 years",
-        7: "Specialty: Wiring, MCB panels",
-        9: "Inverter & solar work",
-        11: "Value: 6-month warranty",
-      };
+      const highlights = demo.highlights;
       if (highlights[idx]) {
         setExtracted((p) => [...p, highlights[idx]]);
       }
@@ -72,11 +68,11 @@ function Interview() {
     }
   }
 
-  const finished = step >= demoInterviewScript.length;
+  const finished = step >= demo.script.length;
 
   function handleGenerate() {
-    setGeneratedProfile(demoProfile);
-    setTrustScore(demoTrustScore);
+    setGeneratedProfile(demo.profile);
+    setTrustScore(demo.trustScore);
     navigate({ to: "/wallet" });
   }
 

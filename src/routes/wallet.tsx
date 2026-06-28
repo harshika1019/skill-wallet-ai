@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Navbar } from "../components/skillwallet/Navbar";
 import { Card, GhostButton, PrimaryButton, ProgressIndicator, SkillChip } from "../components/skillwallet/ui";
 import { useApp } from "../context/AppContext";

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import { Navbar } from "../components/skillwallet/Navbar";
 import { Card, GhostButton, PrimaryButton, ProgressIndicator, SkillChip } from "../components/skillwallet/ui";
-import { useApp } from "../context/AppContext";
+import { useApp, type Language } from "../context/AppContext";
 import { demoProfile, demoTrustScore } from "../lib/demoData";
 
 export const Route = createFileRoute("/wallet")({
@@ -18,9 +18,10 @@ export const Route = createFileRoute("/wallet")({
 
 function Wallet() {
   const navigate = useNavigate();
-  const { generatedProfile, trustScore, setGeneratedProfile, setTrustScore } = useApp();
+  const { generatedProfile, trustScore, setGeneratedProfile, setTrustScore, selectedLanguage } = useApp();
   const profile = generatedProfile ?? demoProfile;
   const score = trustScore || demoTrustScore;
+  const verifyCopy = getVerifyCopy(selectedLanguage);
 
   useEffect(() => {
     // Hydrate context if user lands directly
@@ -193,6 +194,14 @@ function Wallet() {
                   </SkillChip>
                 ))}
               </div>
+            </Card>
+
+            <Card className="p-6">
+              <VerifySkillsSection
+                copy={verifyCopy}
+                score={score}
+                onIncrease={(next) => setTrustScore(next)}
+              />
             </Card>
 
             <Card className="p-6">

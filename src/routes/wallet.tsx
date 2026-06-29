@@ -341,6 +341,12 @@ function getVerifyCopy(lang: Language | null): VerifyCopy {
   };
 }
 
+function getCopyLinkLabels(lang: Language | null) {
+  if (lang === "hi") return { idle: "लिंक कॉपी करें", copied: "✓ लिंक कॉपी हो गया!" };
+  if (lang === "hinglish") return { idle: "Link Copy Karein", copied: "✓ Link Copy Ho Gaya!" };
+  return { idle: "Copy link", copied: "✓ Copied!" };
+}
+
 function VerifySkillsSection({
   copy,
   score,

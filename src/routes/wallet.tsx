@@ -233,7 +233,7 @@ function Wallet() {
                 <PrimaryButton onClick={handleCopyLink} className="flex-1 py-3 text-sm">
                   {copied ? copyLabels.copied : copyLabels.idle}
                 </PrimaryButton>
-                <GhostButton>Download</GhostButton>
+                <GhostButton onClick={() => window.print()}>Download</GhostButton>
               </div>
             </Card>
           </div>

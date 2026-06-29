@@ -239,7 +239,7 @@ function Wallet() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+        <div className="no-print mt-10 flex flex-wrap items-center justify-between gap-3">
           <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground">
             ← Back to home
           </Link>

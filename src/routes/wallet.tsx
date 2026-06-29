@@ -52,6 +52,12 @@ function Wallet() {
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
+        }
+      `}</style>
       <Navbar
         action={
           <div className="flex items-center gap-3">

@@ -51,7 +51,15 @@ function Landing() {
               <Link to="/language">
                 <PrimaryButton>Build my Skill Wallet →</PrimaryButton>
               </Link>
-              <SecondaryButton>See how it works</SecondaryButton>
+              <SecondaryButton
+                onClick={() =>
+                  document
+                    .getElementById("how-it-works")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                See how it works
+              </SecondaryButton>
             </div>
             <div className="mt-10 flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
@@ -117,7 +125,7 @@ function Landing() {
         </section>
 
         {/* How it works */}
-        <section className="mt-24">
+        <section id="how-it-works" className="mt-24 scroll-mt-24">
           <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">How it works</h2>
           <p className="mt-2 text-muted-foreground">Three simple steps. No paperwork.</p>
           <HowItWorks />

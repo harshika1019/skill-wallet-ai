@@ -58,13 +58,15 @@ function Wallet() {
           body { background: white !important; }
         }
       `}</style>
-      <Navbar
-        action={
-          <div className="flex items-center gap-3">
-            <ProgressIndicator step={4} total={4} />
-          </div>
-        }
-      />
+      <div className="no-print">
+        <Navbar
+          action={
+            <div className="flex items-center gap-3">
+              <ProgressIndicator step={4} total={4} />
+            </div>
+          }
+        />
+      </div>
       <main className="mx-auto max-w-[1100px] px-6 pb-20 pt-10">
         <motion.div
           initial={{ opacity: 0, y: 8 }}

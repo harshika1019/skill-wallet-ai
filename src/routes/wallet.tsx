@@ -22,6 +22,20 @@ function Wallet() {
   const profile = generatedProfile ?? demoProfile;
   const score = trustScore || demoTrustScore;
   const verifyCopy = getVerifyCopy(selectedLanguage);
+  const copyLabels = getCopyLinkLabels(selectedLanguage);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyLink = async () => {
+    const slug = profile.name.trim().toLowerCase().replace(/\s+/g, "-");
+    const url = `https://skillwallet.demo/${slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     // Hydrate context if user lands directly
@@ -210,7 +224,9 @@ function Wallet() {
                 Send a clean profile link to anyone — no app required.
               </p>
               <div className="mt-5 flex gap-2">
-                <PrimaryButton className="flex-1 py-3 text-sm">Copy link</PrimaryButton>
+                <PrimaryButton onClick={handleCopyLink} className="flex-1 py-3 text-sm">
+                  {copied ? copyLabels.copied : copyLabels.idle}
+                </PrimaryButton>
                 <GhostButton>Download</GhostButton>
               </div>
             </Card>

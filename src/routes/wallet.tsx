@@ -52,13 +52,21 @@ function Wallet() {
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <Navbar
-        action={
-          <div className="flex items-center gap-3">
-            <ProgressIndicator step={4} total={4} />
-          </div>
+      <style>{`
+        @media print {
+          .no-print { display: none !important; }
+          body { background: white !important; }
         }
-      />
+      `}</style>
+      <div className="no-print">
+        <Navbar
+          action={
+            <div className="flex items-center gap-3">
+              <ProgressIndicator step={4} total={4} />
+            </div>
+          }
+        />
+      </div>
       <main className="mx-auto max-w-[1100px] px-6 pb-20 pt-10">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -227,13 +235,13 @@ function Wallet() {
                 <PrimaryButton onClick={handleCopyLink} className="flex-1 py-3 text-sm">
                   {copied ? copyLabels.copied : copyLabels.idle}
                 </PrimaryButton>
-                <GhostButton>Download</GhostButton>
+                <GhostButton onClick={() => window.print()}>Download</GhostButton>
               </div>
             </Card>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+        <div className="no-print mt-10 flex flex-wrap items-center justify-between gap-3">
           <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground">
             ← Back to home
           </Link>

@@ -88,8 +88,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "Skill Wallet — Your skills, recognized." },
       { name: "twitter:description", content: "AI-powered digital identity for India's skilled workers. Speak naturally, get a professional Skill Wallet." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/669a6ca2-5a89-4f6c-b024-20ab3cd47bf4" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/669a6ca2-5a89-4f6c-b024-20ab3cd47bf4" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/hunFAnBn9Rh5y1InGuEwAr5TWaa2/social-images/social-1782738115277-ChatGPT_Image_Jun_29,_2026_at_06_31_40_PM.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/hunFAnBn9Rh5y1InGuEwAr5TWaa2/social-images/social-1782738115277-ChatGPT_Image_Jun_29,_2026_at_06_31_40_PM.webp" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
